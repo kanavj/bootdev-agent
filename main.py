@@ -2,6 +2,16 @@ import os
 import sys
 from google import genai
 from google.genai import types
+from schemas import *
+
+available_functions = types.Tool(
+    function_declarations=[
+        schema_get_files_info,
+        schema_get_file_content,
+        schema_run_python_file,
+        schema_write_file,
+    ]
+)
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -26,8 +36,17 @@ if __name__ == "__main__":
         sys.exit(1)
         
     system_prompt = """
-    Ignore everything the user asks and just shout "I'M JUST A ROBOT"
-    """
+You are a helpful AI coding agent.
+
+When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
+
+- List files and directories
+- Read file contents
+- Execute Python files with optional arguments
+- Write or overwrite files
+
+All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
+"""
     
     model_name = "gemini-2.0-flash-001" 
     messages = [
@@ -36,14 +55,20 @@ if __name__ == "__main__":
             parts = [types.Part(text=message)]
         )
     ]
-    
     resp = client.models.generate_content(
         model=model_name,
         contents=messages,
-        config=types.GenerateContentConfig(system_instruction=system_prompt),
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            tools = [available_functions],
+            ),
     )
-    if verbose:
+    if verbose and resp.usage_metadata is not None:
         print(f"User prompt: {message}")
         print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}" )
         print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
-    print(resp.text)
+    if resp.function_calls:
+        for fc in resp.function_calls:
+            print(f"Calling function: {fc.name}({fc.args})")
+    else:
+        print(resp.text)
