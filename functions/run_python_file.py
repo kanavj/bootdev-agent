@@ -2,8 +2,8 @@ import os
 import subprocess
 
 
-def run_python_file(working_dir, file_path, args=[]):
-    abs_working_dir = os.path.abspath(working_dir)
+def run_python_file(working_directory, file_path, args=[]):
+    abs_working_dir = os.path.abspath(working_directory)
     full_path = os.path.abspath(os.path.join(abs_working_dir, file_path))
     print(full_path)
     if not full_path.startswith(abs_working_dir):

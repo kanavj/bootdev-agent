@@ -3,6 +3,7 @@ import sys
 from google import genai
 from google.genai import types
 from schemas import *
+from functions.call_function import call_function
 
 available_functions = types.Tool(
     function_declarations=[
@@ -69,6 +70,10 @@ All paths you provide should be relative to the working directory. You do not ne
         print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
     if resp.function_calls:
         for fc in resp.function_calls:
-            print(f"Calling function: {fc.name}({fc.args})")
+            func_call_result = call_function(fc, verbose=verbose)
+            if not func_call_result.parts[0].function_response.response:
+                raise Exception("Function call did not return a response")
+            if verbose:
+                print(f"-> {func_call_result.parts[0].function_response.response}")
     else:
         print(resp.text)
