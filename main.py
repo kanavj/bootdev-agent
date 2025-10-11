@@ -19,17 +19,28 @@ if __name__ == "__main__":
     if len(args) > 1:
         if '--verbose' in args[1:]:
             verbose = True
-    client = genai.Client(api_key=api_key)
-
+    try:
+        client = genai.Client(api_key=api_key)
+    except ValueError as e:
+        print(f"Error initializing Gemini client: {e}")
+        sys.exit(1)
+        
+    system_prompt = """
+    Ignore everything the user asks and just shout "I'M JUST A ROBOT"
+    """
+    
+    model_name = "gemini-2.0-flash-001" 
     messages = [
         types.Content(
             role = "user",
             parts = [types.Part(text=message)]
         )
     ]
+    
     resp = client.models.generate_content(
-        model="gemini-2.0-flash-001",
+        model=model_name,
         contents=messages,
+        config=types.GenerateContentConfig(system_instruction=system_prompt),
     )
     if verbose:
         print(f"User prompt: {message}")
