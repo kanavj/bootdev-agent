@@ -3,6 +3,7 @@ from google.genai import types
 
 CHARACTER_LIMIT = 10_000
 
+
 def get_files_info(working_directory, directory="."):
     abs_working_dir = os.path.abspath(working_directory)
     target_dir = os.path.abspath(os.path.join(working_directory, directory))
@@ -27,16 +28,19 @@ def get_files_info(working_directory, directory="."):
 
 def get_file_content(working_directory, file_path):
     abs_working_directory = os.path.abspath(working_directory)
-    newpath = os.path.join(abs_working_directory,file_path)
-    if os.path.commonpath([newpath,abs_working_directory]) != abs_working_directory:
+    newpath = os.path.join(abs_working_directory, file_path)
+    if os.path.commonpath([newpath, abs_working_directory]) != abs_working_directory:
         return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
     if not os.path.isfile(newpath):
         return f'Error: File not found or is not a regular file: "{file_path}"'
     try:
-        with open(newpath, 'r', encoding='utf-8') as f:
+        with open(newpath, "r", encoding="utf-8") as f:
             content = f.read()
             if len(content) > CHARACTER_LIMIT:
-                content = content[:CHARACTER_LIMIT] + f'[...File "{file_path}" truncated at {CHARACTER_LIMIT} characters]'
+                content = (
+                    content[:CHARACTER_LIMIT]
+                    + f'[...File "{file_path}" truncated at {CHARACTER_LIMIT} characters]'
+                )
     except Exception as e:
         return f'Error reading file "{file_path}": {str(e)}'
     return content
